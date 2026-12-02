@@ -25,6 +25,16 @@
       ],
       "port": 8790,
       "autoPort": false
+    },
+    {
+      "name": "lamp-check",
+      "runtimeExecutable": "/Users/nicolasrakela/scratch/me102b/.venv/bin/python",
+      "runtimeArgs": [
+        "/Users/nicolasrakela/scratch/me102b/resistor_sorter/tools/lamp_check.py",
+        "--http",
+        "8791"
+      ],
+      "port": 8791
     }
   ]
 }

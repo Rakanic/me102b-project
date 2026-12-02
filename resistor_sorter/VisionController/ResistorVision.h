@@ -37,6 +37,8 @@ struct Settings {
   float minValueMargin = 6;// best value must fit this much better than the next value
   float dropMax = 26;      // only segments weaker than this may be left out (shadows ~14-22)
   float dropWeight = 0.5f; // cost of leaving a segment out, per unit of its contrast
+  float missingGold = 12;  // cost of reading only the 3 colour bands (gold too faint to find)
+  int capGap = 3;           // a segment this close to a body end may be a cap shadow (can be left out)
   int minLen = 50, maxLen = 130;     // body length (px)
   int minThick = 12, maxThick = 40;  // body thickness (px)
   float maxSlope = 0.6f;             // steepest tilt read (0.6 = 31 degrees)
@@ -218,7 +220,8 @@ class Reader {
       }
     }
     if (runA >= 0 && last - runA + 1 > bestW) { bestW = last - runA + 1; xa = runA; xb = last; }
-    if (bestW < S.minLen || bestW > S.maxLen) { o.why = "body length out of range"; return false; }
+    // x extent only: a tilted body is shorter across the image (checked along its axis below)
+    if (bestW < S.minLen * 3 / 4 || bestW > S.maxLen) { o.why = "body length out of range"; return false; }
     o.x0 = xa; o.x1 = xb;
 
     // Centre line from the beige pixels near each end (tilt), thickness from the middle
@@ -236,9 +239,54 @@ class Reader {
     if (n < 10) { o.why = "body too broken"; return false; }
     float mx = sx / n, my = sy / n, vx = sxx / n - mx * mx;
     o.slope = vx > 1 ? (sxy / n - mx * my) / vx : 0;
-    if (o.slope > S.maxSlope || o.slope < -S.maxSlope) { o.why = "body too tilted"; return false; }
     o.xc = (xa + xb) / 2.0f;
     o.yc = my + o.slope * (o.xc - mx);
+
+    // Refine for tilt: the rows found above miss a tilted body's ends (they sit higher
+    // and lower than its middle), which cuts them off and flattens the slope. Re-measure
+    // the extent and the centre line in a window that follows the current line, twice.
+    const int win = S.maxThick / 2 + 4;
+    for (int it = 0; it < 2; it++) {
+      int lo = max0(xa - 40), hi = min1(xb + 40, w_ - 1);
+      int ra = -1, last2 = -100, na = -1, nb = -1, bw = 0;
+      for (int x = lo; x <= hi + 1; x++) {
+        int cnt = 0;
+        if (x <= hi) {
+          int yl = (int)lineY(o, x);
+          for (int y = max0(yl - win); y <= min1(yl + win, h_ - 1); y++) cnt += beige(x, y);
+        }
+        colCount_[x <= hi ? x : hi] = cnt;
+        if (x <= hi && cnt >= 3) {
+          if (ra < 0 || x - last2 > 15) {
+            if (ra >= 0 && last2 - ra + 1 > bw) { bw = last2 - ra + 1; na = ra; nb = last2; }
+            ra = x;
+          }
+          last2 = x;
+        }
+      }
+      if (ra >= 0 && last2 - ra + 1 > bw) { bw = last2 - ra + 1; na = ra; nb = last2; }
+      if (bw < S.minLen * 3 / 4 || bw > S.maxLen) break;  // keep the first estimate
+      sx = sy = sxx = sxy = n = 0; nt = 0;
+      for (int x = na; x <= nb; x++) {
+        int cnt = 0; float ys = 0;
+        int yl = (int)lineY(o, x);
+        for (int y = max0(yl - win); y <= min1(yl + win, h_ - 1); y++)
+          if (beige(x, y)) { cnt++; ys += y; }
+        if (cnt < 8) continue;
+        float ycol = ys / cnt;
+        sx += x; sy += ycol; sxx += (float)x * x; sxy += x * ycol; n++;
+        thick[nt++] = cnt;
+      }
+      if (n < 10) break;
+      mx = sx / n; my = sy / n; vx = sxx / n - mx * mx;
+      o.slope = vx > 1 ? (sxy / n - mx * my) / vx : 0;
+      xa = na; xb = nb;
+      o.x0 = xa; o.x1 = xb;
+      o.xc = (xa + xb) / 2.0f;
+      o.yc = my + o.slope * (o.xc - mx);
+    }
+    if (o.slope > S.maxSlope || o.slope < -S.maxSlope) { o.why = "body too tilted"; return false; }
+    if (axisLen(o, xb - xa + 1) < S.minLen || axisLen(o, xb - xa + 1) > S.maxLen) { o.why = "body length out of range"; return false; }
     // a column crosses a tilted body on a slant: true thickness = vertical count * cos(angle)
     thickMid_ = (int)(median(thick, nt) / sqrtf(1 + o.slope * o.slope) + 0.5f);
     if (thickMid_ < S.minThick || thickMid_ > S.maxThick) { o.why = "body thickness out of range"; return false; }
@@ -262,6 +310,8 @@ class Reader {
   }
 
   float lineY(const Reading &o, float x) const { return o.yc + o.slope * (x - o.xc); }
+  // length along the resistor's axis of a span of dx image columns
+  static float axisLen(const Reading &o, int dx) { return dx * sqrtf(1 + o.slope * o.slope); }
 
   // 2-4. Profile along the centre line, skipping the shiny centre rows (|d| < 3).
   // Samples go across the body, perpendicular to its axis (bands are perpendicular to
@@ -296,7 +346,7 @@ class Reader {
       if (runA >= 0 && x - runA > lastValid - first + 1) { first = runA; lastValid = x - 1; }
       runA = -1;
     }
-    if (first < 0 || lastValid - first + 1 < S.minLen) { o.why = "body ends not clear"; return false; }
+    if (first < 0 || axisLen(o, lastValid - first + 1) < S.minLen) { o.why = "body ends not clear"; return false; }
     o.x0 = first; o.x1 = lastValid;
 
     // body colour: median of columns that look like plain body (warm, light)
@@ -317,7 +367,7 @@ class Reader {
     int a = o.x0, b = o.x1;
     while (a < b && isTaper(a, a + 1, o.body)) a++;
     while (b > a && isTaper(b, b - 1, o.body)) b--;
-    if (b - a + 1 < S.minLen * 3 / 4) { o.why = "body ends not clear"; return false; }
+    if (axisLen(o, b - a + 1) < S.minLen * 3 / 4) { o.why = "body ends not clear"; return false; }
     o.x0 = a; o.x1 = b;
     return true;
   }
@@ -402,41 +452,55 @@ class Reader {
   }
 
   // 6. Value: try every way of taking 4 of the segments (in order) against every known
-  // value in both directions; cost = colour distances + a charge for each segment left out.
+  // value in both directions, and every way of taking 3 against its colour bands alone
+  // (all values end in gold; a blurred or shadowed gold band may not be found).
+  // cost = colour distances + a charge for each segment left out (+ missingGold for 3).
   void decode(Reading &o) {
     int n = o.nBands;
-    if (n < NUM_BANDS) { o.why = "fewer than 4 bands"; return; }
+    if (n < NUM_BANDS - 1) { o.why = "fewer than 4 bands"; return; }
     if (nValues_ == 0) { o.why = "no values set"; return; }
     float best = 1e9f, second = 1e9f;
-    int bestV = -1, bestSel[NUM_BANDS] = {0, 0, 0, 0};
+    int bestV = -1, bestK = 0, bestDir = 0, bestSel[NUM_BANDS] = {-1, -1, -1, -1};
     int sel[NUM_BANDS];
-    for (sel[0] = 0; sel[0] < n; sel[0]++)
-    for (sel[1] = sel[0] + 1; sel[1] < n; sel[1]++)
-    for (sel[2] = sel[1] + 1; sel[2] < n; sel[2]++)
-    for (sel[3] = sel[2] + 1; sel[3] < n; sel[3]++) {
-      float drop = 0;
-      bool ok = true;
-      for (int i = 0, k = 0; i < n; i++) {
-        if (k < NUM_BANDS && sel[k] == i) { k++; continue; }
-        // A strong segment is a real band and can't be left out, except a gold-coloured one
-        // inside the resistor: gold is only ever the end band, so that is a shadow at a cap step.
-        bool shadow = o.bands[i].colour == gold_ && i > 0 && i < n - 1;
-        if (o.bands[i].contrast > S.dropMax && !shadow) { ok = false; break; }
-        drop += S.dropWeight * (o.bands[i].contrast < S.dropMax ? o.bands[i].contrast : S.dropMax);
-      }
-      if (!ok) continue;
-      for (int v = 0; v < nValues_; v++) {
-        for (int dir = 0; dir < 2; dir++) {  // dir 1: gold on the left, read right to left
-          float c = drop;
-          for (int t = 0; t < NUM_BANDS; t++) c += bandDist_[sel[t]][code_[v][dir ? NUM_BANDS - 1 - t : t]];
-          if (c < best) {
-            if (v != bestV) second = best;
-            best = c; bestV = v;
-            memcpy(bestSel, sel, sizeof(sel));
-          } else if (v != bestV && c < second) {
-            second = c;
+    for (int k = NUM_BANDS; k >= NUM_BANDS - 1; k--) {
+      if (n < k) continue;
+      // enumerate increasing index tuples of length k
+      for (int i = 0; i < k; i++) sel[i] = i;
+      for (;;) {
+        float drop = k < NUM_BANDS ? S.missingGold : 0;
+        bool ok = true;
+        for (int i = 0, j = 0; i < n; i++) {
+          if (j < k && sel[j] == i) { j++; continue; }
+          // A strong segment is a real band and can't be left out, except a gold-coloured one
+          // inside the resistor (gold is only ever the end band: a shadow at a cap step),
+          // or one right at a body end (the cap's shadow).
+          const Band &B = o.bands[i];
+          bool shadow = B.colour == gold_ && i > 0 && i < n - 1;
+          bool capEnd = (i == 0 && B.x0 - o.x0 <= S.capGap) || (i == n - 1 && o.x1 - B.x1 <= S.capGap);
+          if (B.contrast > S.dropMax && !shadow && !capEnd) { ok = false; break; }
+          drop += S.dropWeight * (B.contrast < S.dropMax ? B.contrast : S.dropMax);
+        }
+        if (ok) {
+          for (int v = 0; v < nValues_; v++) {
+            for (int dir = 0; dir < 2; dir++) {  // dir 1: gold on the left, read right to left
+              float c = drop;
+              for (int t = 0; t < k; t++) c += bandDist_[sel[t]][codeAt(v, k, dir, t)];
+              if (c < best) {
+                if (v != bestV) second = best;
+                best = c; bestV = v; bestK = k; bestDir = dir;
+                for (int t = 0; t < NUM_BANDS; t++) bestSel[t] = t < k ? sel[t] : -1;
+              } else if (v != bestV && c < second) {
+                second = c;
+              }
+            }
           }
         }
+        // next tuple
+        int i = k - 1;
+        while (i >= 0 && sel[i] == n - k + i) i--;
+        if (i < 0) break;
+        sel[i]++;
+        for (int j = i + 1; j < k; j++) sel[j] = sel[j - 1] + 1;
       }
     }
     if (bestV < 0) { o.why = "too many strong bands"; return; }
@@ -444,24 +508,21 @@ class Reader {
     memcpy(o.used, bestSel, sizeof(bestSel));
 
     // the chosen value must really fit: each used band close to its colour, and clear
-    bool goldLeft = false;
-    {  // which direction won: recompute both for the chosen selection
-      float c0 = 0, c1 = 0;
-      for (int t = 0; t < NUM_BANDS; t++) {
-        c0 += bandDist_[bestSel[t]][code_[bestV][t]];
-        c1 += bandDist_[bestSel[t]][code_[bestV][NUM_BANDS - 1 - t]];
-      }
-      goldLeft = c1 < c0;
-    }
-    for (int t = 0; t < NUM_BANDS; t++) {
+    for (int t = 0; t < bestK; t++) {
       const Band &B = o.bands[bestSel[t]];
-      float d = bandDist_[bestSel[t]][code_[bestV][goldLeft ? NUM_BANDS - 1 - t : t]];
+      float d = bandDist_[bestSel[t]][codeAt(bestV, bestK, bestDir, t)];
       if (B.contrast < S.minContrast) { o.why = "faint band"; return; }
       if (d > S.maxDist || d - B.dist > S.maxDetour) { o.why = "colours don't match a known value"; return; }
     }
     if (o.valueMargin < S.minValueMargin) { o.why = "two values fit about equally"; return; }
     o.ohms = values_[bestV];
     o.why = "";
+  }
+
+  // Colour of the t-th used band (left to right) for value v read with k bands in direction
+  // dir. With k = 3 the gold band is missing: dir 0 reads d1 d2 mult, dir 1 mult d2 d1.
+  int codeAt(int v, int k, int dir, int t) const {
+    return dir ? code_[v][k - 1 - t] : code_[v][t];
   }
 };
 
