@@ -1,0 +1,30 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "sorter-live-view",
+      "runtimeExecutable": "/Users/nicolasrakela/scratch/me102b/.venv/bin/python",
+      "runtimeArgs": [
+        "/Users/nicolasrakela/scratch/me102b/resistor_sorter/tools/live_view.py",
+        "--http",
+        "8790",
+        "--bench"
+      ],
+      "port": 8790,
+      "autoPort": false
+    },
+    {
+      "name": "sorter-monitor",
+      "runtimeExecutable": "/Users/nicolasrakela/scratch/me102b/.venv/bin/python",
+      "runtimeArgs": [
+        "/Users/nicolasrakela/scratch/me102b/resistor_sorter/tools/live_view.py",
+        "--http",
+        "8790",
+        "--fps",
+        "0"
+      ],
+      "port": 8790,
+      "autoPort": false
+    }
+  ]
+}

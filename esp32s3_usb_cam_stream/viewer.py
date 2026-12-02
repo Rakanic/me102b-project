@@ -241,7 +241,7 @@ def calibrate(frames, win):
     """Measure the bands over several frames, then ask what colours they are."""
     caps = []
     for _ in range(CAL_FRAMES * 3):
-        img = next(frames)
+        img = next(f for f in frames if f is not None)
         res = analyse(img)
         if res["bands"]:
             caps.append((img, res, np.array([b["lab"] for b in res["bands"]])))
@@ -543,47 +543,86 @@ def fmt_ohms(r):
 # Frame sources
 # =====================================================================
 def serial_frames(port):
+    """Frames and text share one USB port. Text lines (the sketch's prints)
+    are printed to this terminal as they arrive; "FRAM" packets become images.
+    Yields None when no frame is ready so the window stays responsive."""
     import serial
     MAGIC, MAX_FRAME = b"FRAM", 500_000
-    ser = serial.Serial(port, 115200, timeout=2)
-    print(f"Opened {port}, waiting for frames...")
+    try:
+        ser = serial.Serial(port, 115200, timeout=0.05)
+    except serial.SerialException as e:
+        if "busy" in str(e).lower():
+            sys.exit(f"{port} is busy: close the Arduino Serial Monitor "
+                     "(or any other program using the port) and try again.")
+        raise
+    print(f"Opened {port}. Board messages appear below; video appears while the camera is on.")
+    buf, line = bytearray(), bytearray()
+    import queue, threading
+    q = queue.Queue()
 
-    def read_exact(n):
-        data = bytearray()
-        while len(data) < n:
-            chunk = ser.read(n - len(data))
-            if not chunk:
-                raise TimeoutError("No data from board")
-            data += chunk
-        return bytes(data)
-
-    def sync_to_magic():
-        window, junk = b"", bytearray()
+    def reader():
         while True:
-            b = ser.read(1)
-            if not b:
-                raise TimeoutError("No data from board")
-            window = (window + b)[-4:]
-            junk += b
-            if window == MAGIC:
-                text = bytes(junk[:-4])
-                if text.strip():
-                    print(text.decode(errors="replace").strip())
+            try:
+                data = ser.read(max(1, ser.in_waiting))
+            except Exception as e:
+                q.put(e)
                 return
+            if data:
+                q.put(data)
+    threading.Thread(target=reader, daemon=True).start()
+
+    def drain():
+        parts = []
+        try:
+            parts.append(q.get(timeout=0.05))
+            while True:
+                parts.append(q.get_nowait())
+        except queue.Empty:
+            pass
+        for x in parts:
+            if isinstance(x, Exception):
+                raise x
+        return b"".join(parts)
+
+    def emit_text(data):
+        nonlocal line
+        line += data
+        while b"\n" in line:
+            raw, _, rest = line.partition(b"\n")
+            line = bytearray(rest)
+            if raw.strip() and all(32 <= b < 127 or b in (9, 13) for b in raw):
+                print(raw.decode().rstrip())
 
     while True:
-        try:
-            sync_to_magic()
-            (length,) = struct.unpack("<I", read_exact(4))
+        buf += drain()
+        latest = None
+        while True:
+            i = buf.find(MAGIC)
+            if i < 0:
+                keep = next((k for k in (3, 2, 1) if buf.endswith(MAGIC[:k])), 0)
+                emit_text(bytes(buf[:len(buf) - keep]))
+                del buf[:len(buf) - keep]
+                break
+            emit_text(bytes(buf[:i]))
+            del buf[:i]
+            if len(buf) < 8:
+                break
+            (length,) = struct.unpack("<I", bytes(buf[4:8]))
             if length == 0 or length > MAX_FRAME:
+                del buf[:4]
                 continue
-            jpg = read_exact(length)
-        except TimeoutError as e:
-            print(e)
-            continue
-        img = cv2.imdecode(np.frombuffer(jpg, np.uint8), cv2.IMREAD_COLOR)
-        if img is not None:
-            yield img
+            j = buf.find(MAGIC, 8, 8 + length)
+            if j >= 0:
+                del buf[:j]
+                continue
+            if len(buf) < 8 + length:
+                break
+            latest = bytes(buf[8:8 + length])
+            del buf[:8 + length]
+        img = None
+        if latest is not None and latest[:2] == b"\xff\xd8" and latest[-2:] == b"\xff\xd9":
+            img = cv2.imdecode(np.frombuffer(latest, np.uint8), cv2.IMREAD_COLOR)
+        yield img
 
 
 def image_frames(path):
@@ -744,6 +783,9 @@ def main():
 
     def corrected():
         for f in raw_frames:
+            if f is None:
+                yield None
+                continue
             last_raw["img"] = f
             yield apply_wb(f)
     frames = corrected()
@@ -755,7 +797,21 @@ def main():
     last_stable, fps, nframes, t0 = None, 0, 0, time.time()
     res = {}
 
+    last_frame_t, idle_shown = time.time(), False
     for img in frames:
+        if img is None:
+            if not idle_shown and time.time() - last_frame_t > 1.0:
+                h, w = frame_shape[0]
+                idle = np.zeros((h, w, 3), np.uint8)
+                cv2.putText(idle, "No video - camera off (switch OFF?)", (10, h // 2),
+                            cv2.FONT_HERSHEY_SIMPLEX, 0.5 * w / 320, (255, 255, 255), 1, cv2.LINE_AA)
+                cv2.imshow(win, idle)
+                idle_shown = True
+                votes.clear()
+            if (cv2.waitKey(1) & 0xFF) == ord("q"):
+                break
+            continue
+        last_frame_t, idle_shown = time.time(), False
         frame_shape[0] = img.shape[:2]
         nframes += 1
         if time.time() - t0 >= 1.0:

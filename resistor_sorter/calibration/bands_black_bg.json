@@ -1,0 +1,834 @@
+{
+ "units": "OpenCV 8-bit Lab",
+ "resistors": [
+  {
+   "time": "2026-12-01T17:27:32",
+   "images": [
+    "snapshots/resistor1_clean_1.jpg",
+    "snapshots/resistor1_clean_2.jpg",
+    "snapshots/resistor1_clean_3.jpg"
+   ],
+   "note": "resistor 1: brown grey red black gold = 182 ohm 5% (read from right). Black textured bg, AEC 300, gain 0, WB sunny, QVGA",
+   "rows": "80-95",
+   "body_lab": [
+    81.0,
+    123.5,
+    150.4
+   ],
+   "bands": [
+    {
+     "colour": "gold",
+     "x0": 76,
+     "x1": 79,
+     "lab": [
+      67.2,
+      121.1,
+      150.2
+     ],
+     "contrast": 8.6
+    },
+    {
+     "colour": "black",
+     "x0": 97,
+     "x1": 100,
+     "lab": [
+      9.1,
+      124.3,
+      132.0
+     ],
+     "contrast": 47.0
+    },
+    {
+     "colour": "red",
+     "x0": 112,
+     "x1": 115,
+     "lab": [
+      42.6,
+      148.8,
+      148.9
+     ],
+     "contrast": 34.3
+    },
+    {
+     "colour": "grey",
+     "x0": 122,
+     "x1": 124,
+     "lab": [
+      64.6,
+      120.8,
+      150.1
+     ],
+     "contrast": 10.2
+    },
+    {
+     "colour": "brown",
+     "x0": 127,
+     "x1": 130,
+     "lab": [
+      17.9,
+      135.5,
+      138.7
+     ],
+     "contrast": 41.5
+    }
+   ],
+   "setup": "far_aec300"
+  },
+  {
+   "time": "2026-12-01T17:31:19",
+   "images": [
+    "snapshots/resistor1_aec800_1.jpg",
+    "snapshots/resistor1_aec800_2.jpg",
+    "snapshots/resistor1_aec800_3.jpg"
+   ],
+   "note": "resistor 1 at aec 800 (chosen exposure): brown grey red black gold = 182 ohm 5%. Black textured bg, gain 0, WB sunny, QVGA",
+   "rows": "86-89,95-98",
+   "body_lab": [
+    164.7,
+    125.9,
+    163.9
+   ],
+   "bands": [
+    {
+     "colour": "gold",
+     "x0": 155,
+     "x1": 160,
+     "lab": [
+      149.2,
+      124.1,
+      159.8
+     ],
+     "contrast": 10.3
+    },
+    {
+     "colour": "black",
+     "x0": 174,
+     "x1": 177,
+     "lab": [
+      46.0,
+      121.0,
+      148.0
+     ],
+     "contrast": 73.1
+    },
+    {
+     "colour": "red",
+     "x0": 189,
+     "x1": 193,
+     "lab": [
+      105.0,
+      167.5,
+      156.1
+     ],
+     "contrast": 55.5
+    },
+    {
+     "colour": "grey",
+     "x0": 197,
+     "x1": 200,
+     "lab": [
+      129.6,
+      123.6,
+      161.0
+     ],
+     "contrast": 21.4
+    },
+    {
+     "colour": "brown",
+     "x0": 203,
+     "x1": 208,
+     "lab": [
+      73.6,
+      134.5,
+      156.0
+     ],
+     "contrast": 55.9
+    }
+   ],
+   "setup": "far_aec800"
+  },
+  {
+   "time": "2026-12-01T18:43:47",
+   "images": [
+    "snapshots/close/r2_aec450_1.jpg",
+    "snapshots/close/r2_aec450_2.jpg",
+    "snapshots/close/r2_aec450_3.jpg"
+   ],
+   "note": "resistor 2: green blue orange gold = 56k 5% (read from right). Camera moved closer, aec 450, gain 0, black textured bg, QVGA",
+   "rows": "64-69,76-81",
+   "body_lab": [
+    167.1,
+    124.3,
+    162.5
+   ],
+   "bands": [
+    {
+     "colour": "gold",
+     "x0": 155,
+     "x1": 157,
+     "lab": [
+      133.7,
+      123.1,
+      157.0
+     ],
+     "contrast": 20.9
+    },
+    {
+     "colour": "orange",
+     "x0": 172,
+     "x1": 175,
+     "lab": [
+      148.5,
+      146.8,
+      174.1
+     ],
+     "contrast": 27.6
+    },
+    {
+     "colour": "blue",
+     "x0": 186,
+     "x1": 189,
+     "lab": [
+      86.2,
+      124.7,
+      103.8
+     ],
+     "contrast": 76.2
+    },
+    {
+     "colour": "green",
+     "x0": 199,
+     "x1": 203,
+     "lab": [
+      141.4,
+      99.6,
+      171.3
+     ],
+     "contrast": 30.5
+    }
+   ],
+   "setup": "close_aec450"
+  },
+  {
+   "time": "2026-12-01T18:46:03",
+   "images": [
+    "snapshots/close/r3_aec450_1.jpg",
+    "snapshots/close/r3_aec450_2.jpg",
+    "snapshots/close/r3_aec450_3.jpg"
+   ],
+   "note": "resistor 3: brown green yellow gold = 150k 5% (read from right). Close camera, aec 450, gain 0, black textured bg, QVGA",
+   "rows": "75-78,84-87",
+   "body_lab": [
+    191.9,
+    124.9,
+    165.6
+   ],
+   "bands": [
+    {
+     "colour": "gold",
+     "x0": 151,
+     "x1": 156,
+     "lab": [
+      143.4,
+      126.6,
+      153.5
+     ],
+     "contrast": 31.6
+    },
+    {
+     "colour": "yellow",
+     "x0": 169,
+     "x1": 174,
+     "lab": [
+      211.5,
+      116.5,
+      188.6
+     ],
+     "contrast": 27.2
+    },
+    {
+     "colour": "green",
+     "x0": 183,
+     "x1": 188,
+     "lab": [
+      156.2,
+      88.4,
+      178.1
+     ],
+     "contrast": 44.1
+    },
+    {
+     "colour": "brown",
+     "x0": 197,
+     "x1": 203,
+     "lab": [
+      105.2,
+      141.2,
+      154.6
+     ],
+     "contrast": 55.6
+    }
+   ],
+   "setup": "close_aec450"
+  },
+  {
+   "time": "2026-12-01T18:48:41",
+   "setup": "close_aec450",
+   "images": [
+    "snapshots/close/r4_1.jpg",
+    "snapshots/close/r4_2.jpg",
+    "snapshots/close/r4_3.jpg"
+   ],
+   "note": "resistor 4: yellow violet orange gold = 47k 5% (read from right). Close camera, aec 450",
+   "rows": "96-99,105-109",
+   "body_lab": [
+    192.7,
+    123.3,
+    151.1
+   ],
+   "bands": [
+    {
+     "colour": "gold",
+     "x0": 164,
+     "x1": 169,
+     "lab": [
+      151.7,
+      123.9,
+      151.2
+     ],
+     "contrast": 24.6
+    },
+    {
+     "colour": "orange",
+     "x0": 177,
+     "x1": 182,
+     "lab": [
+      145.8,
+      153.2,
+      171.4
+     ],
+     "contrast": 45.8
+    },
+    {
+     "colour": "violet",
+     "x0": 187,
+     "x1": 194,
+     "lab": [
+      101.7,
+      150.6,
+      105.1
+     ],
+     "contrast": 76.4
+    },
+    {
+     "colour": "yellow",
+     "x0": 203,
+     "x1": 210,
+     "lab": [
+      209.8,
+      118.6,
+      186.4
+     ],
+     "contrast": 37.1
+    }
+   ]
+  },
+  {
+   "time": "2026-12-01T18:51:33",
+   "setup": "close_aec450",
+   "images": [
+    "snapshots/close/r5_1.jpg",
+    "snapshots/close/r5_2.jpg",
+    "snapshots/close/r5_3.jpg"
+   ],
+   "note": "resistor 5: gold-orange-grey-blue (68k)",
+   "rows": "67-70,76-80",
+   "body_lab": [
+    181.8,
+    115.0,
+    155.9
+   ],
+   "bands": [
+    {
+     "colour": "gold",
+     "x0": 150,
+     "x1": 153,
+     "lab": [
+      133.7,
+      114.3,
+      161.8
+     ],
+     "contrast": 29.5
+    },
+    {
+     "colour": "orange",
+     "x0": 166,
+     "x1": 172,
+     "lab": [
+      137.8,
+      160.0,
+      170.6
+     ],
+     "contrast": 54.2
+    },
+    {
+     "colour": "grey",
+     "x0": 181,
+     "x1": 185,
+     "lab": [
+      150.4,
+      114.2,
+      136.8
+     ],
+     "contrast": 26.8
+    },
+    {
+     "colour": "blue",
+     "x0": 195,
+     "x1": 202,
+     "lab": [
+      100.9,
+      129.2,
+      97.1
+     ],
+     "contrast": 77.5
+    }
+   ]
+  },
+  {
+   "time": "2026-12-01T18:55:05",
+   "setup": "close_aec450",
+   "images": [
+    "snapshots/close/r6_1.jpg",
+    "snapshots/close/r6_2.jpg",
+    "snapshots/close/r6_3.jpg"
+   ],
+   "note": "resistor 6: gold-yellow-grey-brown (180k)",
+   "rows": "67-71,77-81",
+   "body_lab": [
+    185.9,
+    124.3,
+    168.0
+   ],
+   "bands": [
+    {
+     "colour": "gold",
+     "x0": 155,
+     "x1": 159,
+     "lab": [
+      138.8,
+      123.7,
+      161.5
+     ],
+     "contrast": 29.0
+    },
+    {
+     "colour": "yellow",
+     "x0": 172,
+     "x1": 179,
+     "lab": [
+      209.9,
+      113.5,
+      191.6
+     ],
+     "contrast": 29.6
+    },
+    {
+     "colour": "grey",
+     "x0": 184,
+     "x1": 191,
+     "lab": [
+      158.6,
+      112.5,
+      136.6
+     ],
+     "contrast": 37.4
+    },
+    {
+     "colour": "brown",
+     "x0": 202,
+     "x1": 212,
+     "lab": [
+      99.8,
+      139.3,
+      157.6
+     ],
+     "contrast": 54.8
+    }
+   ]
+  },
+  {
+   "time": "2026-12-01T18:56:11",
+   "setup": "close_aec450",
+   "images": [
+    "snapshots/close/r7_1.jpg",
+    "snapshots/close/r7_2.jpg",
+    "snapshots/close/r7_3.jpg"
+   ],
+   "note": "resistor 7: blue-grey-orange-gold (68k, flipped)",
+   "rows": "67-70,76-80",
+   "body_lab": [
+    176.3,
+    115.1,
+    154.8
+   ],
+   "bands": [
+    {
+     "colour": "blue",
+     "x0": 154,
+     "x1": 160,
+     "lab": [
+      86.2,
+      126.1,
+      103.1
+     ],
+     "contrast": 75.6
+    },
+    {
+     "colour": "grey",
+     "x0": 168,
+     "x1": 172,
+     "lab": [
+      149.9,
+      113.7,
+      135.8
+     ],
+     "contrast": 24.8
+    },
+    {
+     "colour": "orange",
+     "x0": 181,
+     "x1": 186,
+     "lab": [
+      129.4,
+      160.2,
+      174.8
+     ],
+     "contrast": 56.8
+    },
+    {
+     "colour": "gold",
+     "x0": 198,
+     "x1": 201,
+     "lab": [
+      142.7,
+      113.4,
+      164.2
+     ],
+     "contrast": 22.4
+    }
+   ]
+  },
+  {
+   "time": "2026-12-01T18:58:54",
+   "setup": "close_aec450",
+   "images": [
+    "snapshots/close/r8_1.jpg",
+    "snapshots/close/r8_2.jpg",
+    "snapshots/close/r8_3.jpg"
+   ],
+   "note": "resistor 8: blue-grey-orange-gold (68k); orange band faded on the part itself (confirmed by eye)",
+   "rows": "67-70,76-79",
+   "body_lab": [
+    171.9,
+    124.3,
+    165.4
+   ],
+   "bands": [
+    {
+     "colour": "blue",
+     "x0": 133,
+     "x1": 139,
+     "lab": [
+      87.0,
+      128.0,
+      98.6
+     ],
+     "contrast": 84.1
+    },
+    {
+     "colour": "grey",
+     "x0": 147,
+     "x1": 153,
+     "lab": [
+      129.6,
+      116.0,
+      136.5
+     ],
+     "contrast": 39.4
+    },
+    {
+     "colour": "orange",
+     "x0": 163,
+     "x1": 167,
+     "lab": [
+      160.9,
+      133.6,
+      170.0
+     ],
+     "contrast": 12.3,
+     "outlier": "faded on the part (confirmed by eye): ~2 px wide, a* 134 vs ~157 for other orange bands, contrast 12; kept out of the palette"
+    },
+    {
+     "colour": "gold",
+     "x0": 178,
+     "x1": 182,
+     "lab": [
+      132.1,
+      119.8,
+      158.9
+     ],
+     "contrast": 25.2
+    }
+   ]
+  },
+  {
+   "time": "2026-12-01T19:01:10",
+   "setup": "close_aec450",
+   "images": [
+    "snapshots/close/r9_1.jpg",
+    "snapshots/close/r9_2.jpg",
+    "snapshots/close/r9_3.jpg"
+   ],
+   "note": "resistor 9: grey-red-orange-gold (82k), lower in frame (y133)",
+   "rows": "127-130,136-139",
+   "body_lab": [
+    186.5,
+    123.4,
+    167.0
+   ],
+   "bands": [
+    {
+     "colour": "grey",
+     "x0": 154,
+     "x1": 159,
+     "lab": [
+      142.4,
+      115.2,
+      135.4
+     ],
+     "contrast": 42.0
+    },
+    {
+     "colour": "red",
+     "x0": 164,
+     "x1": 169,
+     "lab": [
+      117.0,
+      169.8,
+      160.5
+     ],
+     "contrast": 62.7
+    },
+    {
+     "colour": "orange",
+     "x0": 182,
+     "x1": 187,
+     "lab": [
+      169.6,
+      154.1,
+      179.9
+     ],
+     "contrast": 34.8
+    },
+    {
+     "colour": "gold",
+     "x0": 203,
+     "x1": 207,
+     "lab": [
+      151.0,
+      123.5,
+      154.2
+     ],
+     "contrast": 24.8
+    }
+   ]
+  },
+  {
+   "time": "2026-12-01T19:02:03",
+   "setup": "close_aec450",
+   "images": [
+    "snapshots/close/r10_1.jpg",
+    "snapshots/close/r10_2.jpg",
+    "snapshots/close/r10_3.jpg"
+   ],
+   "note": "resistor 10: gold-yellow-grey-brown (180k), y136, slightly tilted",
+   "rows": "129-132,138-142",
+   "body_lab": [
+    183.2,
+    124.8,
+    166.4
+   ],
+   "bands": [
+    {
+     "colour": "gold",
+     "x0": 147,
+     "x1": 150,
+     "lab": [
+      132.1,
+      124.1,
+      161.7
+     ],
+     "contrast": 31.0
+    },
+    {
+     "colour": "yellow",
+     "x0": 163,
+     "x1": 169,
+     "lab": [
+      202.0,
+      112.8,
+      190.2
+     ],
+     "contrast": 28.9
+    },
+    {
+     "colour": "grey",
+     "x0": 178,
+     "x1": 183,
+     "lab": [
+      152.4,
+      114.4,
+      135.8
+     ],
+     "contrast": 37.3
+    },
+    {
+     "colour": "brown",
+     "x0": 194,
+     "x1": 200,
+     "lab": [
+      92.4,
+      142.6,
+      156.9
+     ],
+     "contrast": 58.1
+    }
+   ]
+  },
+  {
+   "time": "2026-12-01T19:02:59",
+   "setup": "close_aec450",
+   "images": [
+    "snapshots/close/r11_1.jpg",
+    "snapshots/close/r11_2.jpg",
+    "snapshots/close/r11_3.jpg"
+   ],
+   "note": "resistor 11: yellow-violet-orange-gold (47k, flipped), y136, tilted; dark shadow at the end-cap step x183-185 left of the gold band",
+   "rows": "129-132,138-142",
+   "body_lab": [
+    179.4,
+    123.4,
+    165.3
+   ],
+   "bands": [
+    {
+     "colour": "yellow",
+     "x0": 139,
+     "x1": 143,
+     "lab": [
+      207.1,
+      111.4,
+      191.3
+     ],
+     "contrast": 33.1
+    },
+    {
+     "colour": "violet",
+     "x0": 155,
+     "x1": 158,
+     "lab": [
+      99.9,
+      143.1,
+      90.0
+     ],
+     "contrast": 91.3
+    },
+    {
+     "colour": "orange",
+     "x0": 167,
+     "x1": 171,
+     "lab": [
+      161.8,
+      148.9,
+      174.8
+     ],
+     "contrast": 29.1
+    },
+    {
+     "colour": "gold",
+     "x0": 187,
+     "x1": 190,
+     "lab": [
+      119.0,
+      122.4,
+      152.9
+     ],
+     "contrast": 38.4
+    }
+   ]
+  },
+  {
+   "time": "2026-12-01T19:05:09",
+   "setup": "close_aec450",
+   "images": [
+    "snapshots/close/r12_1.jpg",
+    "snapshots/close/r12_2.jpg",
+    "snapshots/close/r12_3.jpg"
+   ],
+   "note": "resistor 12: red-red-brown-gold (220), y134",
+   "rows": "128-130,136-139",
+   "body_lab": [
+    154.9,
+    121.1,
+    157.1
+   ],
+   "bands": [
+    {
+     "colour": "red",
+     "x0": 151,
+     "x1": 157,
+     "lab": [
+      109.4,
+      167.9,
+      140.7
+     ],
+     "contrast": 56.6
+    },
+    {
+     "colour": "red",
+     "x0": 169,
+     "x1": 174,
+     "lab": [
+      106.9,
+      167.3,
+      139.1
+     ],
+     "contrast": 57.3
+    },
+    {
+     "colour": "brown",
+     "x0": 186,
+     "x1": 191,
+     "lab": [
+      69.9,
+      133.7,
+      152.9
+     ],
+     "contrast": 52.7
+    },
+    {
+     "colour": "gold",
+     "x0": 195,
+     "x1": 198,
+     "lab": [
+      118.0,
+      119.7,
+      153.1
+     ],
+     "contrast": 22.5
+    }
+   ]
+  }
+ ]
+}
