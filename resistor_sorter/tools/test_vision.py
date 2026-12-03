@@ -15,6 +15,7 @@ import argparse
 import glob
 import json
 import os
+import re
 import subprocess
 import tempfile
 
@@ -22,6 +23,7 @@ import cv2
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SORT_VALUES = {int(v) for v in re.findall(r"\{(\d+),\s*-?\d+\}", open(os.path.join(ROOT, "VisionController", "SortValues.h")).read())}
 DIGIT = ["black", "brown", "red", "orange", "yellow", "green", "blue", "violet", "grey", "white"]
 
 
@@ -100,7 +102,13 @@ def main():
         got = r["ohms"]
         bands = " ".join(f"{'*' if i in r['used'] and r['why'] != 'fewer than 4 bands' else ''}{b['colour']}({b['dist']:.0f}/{b['contrast']:.0f})"
                          for i, b in enumerate(r["bands"]))
-        if exp is None:
+        if exp is not None and exp not in SORT_VALUES:
+            verdict = "OK (not a sort value: unknown)" if not got else "WRONG (not a sort value)"
+            if got:
+                wrong += 1
+            else:
+                ok += 1
+        elif exp is None:
             verdict = "OK (nothing read)" if not got else "WRONG (read something)"
         elif got == exp:
             verdict, ok = "OK", ok + 1

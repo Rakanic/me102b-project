@@ -829,6 +829,66 @@
      "contrast": 22.5
     }
    ]
+  },
+  {
+   "time": "2026-12-02T00:40:00",
+   "setup": "close_aec450",
+   "images": [
+    "snapshots/moving/pass68k_good/m01.jpg",
+    "snapshots/moving/pass68k_good/m02.jpg",
+    "snapshots/moving/pass68k_good/m03.jpg",
+    "snapshots/moving/pass68k_good/m04.jpg",
+    "snapshots/moving/pass68k_good/m05.jpg"
+   ],
+   "note": "resistor 13: gold-orange-black-brown (10k), moving belt pass, mean of 5 frames (folder name is wrong: the part is a 10k)",
+   "rows": "122-157",
+   "body_lab": [
+    165.8,
+    115.6,
+    157.0
+   ],
+   "bands": [
+    {
+     "colour": "gold",
+     "x0": 120,
+     "x1": 122,
+     "lab": [
+      136.7,
+      115.2,
+      154.0
+     ]
+    },
+    {
+     "colour": "orange",
+     "x0": 138,
+     "x1": 143,
+     "lab": [
+      136.1,
+      139.8,
+      170.6
+     ]
+    },
+    {
+     "colour": "black",
+     "x0": 152,
+     "x1": 157,
+     "lab": [
+      57.1,
+      118.0,
+      150.2
+     ]
+    },
+    {
+     "colour": "brown",
+     "x0": 166,
+     "x1": 171,
+     "lab": [
+      89.0,
+      130.4,
+      152.8
+     ]
+    }
+   ]
   }
  ]
 }
